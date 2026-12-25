@@ -1,3 +1,9 @@
+
+#### v0.1.1:
+ - Editable script roots : The Inspector drop zone is limited to configured project-relative folders, defaulting to `Assets`; package scripts are excluded unless explicitly allowed in Project Settings
+ - Safe field placement : Generated fields are inserted at the beginning of the class body so method and property accessor contents cannot be mistaken for class fields
+ - Formatting : Newline style and the indentation of the first class member are reused when generating fields
+
 # Changelog
 
 #### v0.1.0:

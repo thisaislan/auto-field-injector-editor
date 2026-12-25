@@ -14,9 +14,6 @@ namespace Thisaislan.AutoFieldInjectorEditor.Utilities
         /// <summary>The single newline character used in generated code.</summary>
         private const string NewLine = "\n";
 
-        /// <summary>A double newline, the maximum allowed gap between members.</summary>
-        private const string DoubleNewLine = "\n\n";
-
         /// <summary>The tab character.</summary>
         private const string Tab = "\t";
 
@@ -35,25 +32,7 @@ namespace Thisaislan.AutoFieldInjectorEditor.Utilities
         /// <summary>The pattern used to find existing using directives.</summary>
         internal const string UsingPattern = @"using\s+([\w\.]+)\s*;";
 
-        /// <summary>The template of a regex matching a class declaration. Format: escaped class name.</summary>
-        private const string ClassRegexFormat = @"class\s+{0}\s*:?\s*\w*\s*{{";
-
-        /// <summary>The pattern used to detect the indentation of an existing field.</summary>
-        private const string FieldIndentRegexPattern = @"\n(\s+)(public|private|protected|internal)?\s*(static\s+)?\s*\w+\s+\w+\s*;";
-
-        /// <summary>The pattern used to find the last serialized field.</summary>
-        private const string SerializeFieldRegexPattern = @"\[SerializeField\]\s*\n\s*(private|public)?\s*\w+\s+\w+\s*;";
-
-        /// <summary>The pattern used to find the last public field.</summary>
-        private const string PublicFieldRegexPattern = @"\n\s*public\s+\w+\s+\w+\s*;";
-
-        /// <summary>The pattern used to find the last static, const or enum declaration.</summary>
-        private const string StaticDeclarationRegexPattern = @"\n\s*(public|private|protected)?\s*(static|const|enum)\s+";
-
-        /// <summary>The pattern used to collapse runs of newlines.</summary>
-        private const string MultipleNewlinesPattern = @"\n{3,}";
-
-        /// <summary>The pattern used to detect the indentation of a line.</summary>
+        /// <summary>The pattern used to detect the indentation at the start of a line.</summary>
         private const string IndentationRegexPattern = @"^\s+";
 
         /// <summary>The pattern used to extract every identifier-like word from the class body.</summary>
@@ -64,21 +43,6 @@ namespace Thisaislan.AutoFieldInjectorEditor.Utilities
 
         /// <summary>Regex that finds the last using directive in a script.</summary>
         private static readonly Regex UsingRightToLeftRegex = new Regex(UsingPattern, RegexOptions.Compiled | RegexOptions.RightToLeft);
-
-        /// <summary>Regex that detects the indentation of an existing field declaration.</summary>
-        private static readonly Regex FieldIndentRegex = new Regex(FieldIndentRegexPattern, RegexOptions.Compiled);
-
-        /// <summary>Regex that finds the last serialized field in a class body.</summary>
-        private static readonly Regex SerializeFieldRegex = new Regex(SerializeFieldRegexPattern, RegexOptions.Compiled | RegexOptions.RightToLeft);
-
-        /// <summary>Regex that finds the last public field in a class body.</summary>
-        private static readonly Regex PublicFieldRegex = new Regex(PublicFieldRegexPattern, RegexOptions.Compiled | RegexOptions.RightToLeft);
-
-        /// <summary>Regex that finds the last static, const or enum declaration in a class body.</summary>
-        private static readonly Regex StaticDeclarationRegex = new Regex(StaticDeclarationRegexPattern, RegexOptions.Compiled | RegexOptions.RightToLeft);
-
-        /// <summary>Regex that collapses three or more newlines into two.</summary>
-        private static readonly Regex MultipleNewlinesRegex = new Regex(MultipleNewlinesPattern, RegexOptions.Compiled);
 
         /// <summary>Regex that captures the leading whitespace of a line.</summary>
         private static readonly Regex IndentationRegex = new Regex(IndentationRegexPattern, RegexOptions.Compiled);
@@ -226,8 +190,8 @@ namespace Thisaislan.AutoFieldInjectorEditor.Utilities
         }
 
         /// <summary>
-        /// Determines the indentation to use for new fields, reusing the indentation of an existing
-        /// field or deriving it from the class declaration.
+        /// Determines the indentation to use for new fields, reusing the indentation of the first
+        /// class member or deriving it from the class declaration.
         /// </summary>
         /// <param name="script">The current content of the script.</param>
         /// <param name="className">The name of the class to insert the fields into.</param>
@@ -241,34 +205,90 @@ namespace Thisaislan.AutoFieldInjectorEditor.Utilities
                 return DefaultIndent;
             }
 
-            string existingFieldIndent = FindExistingFieldIndent(script, classMatch);
-
-            if (existingFieldIndent != null)
+            // Only inspect the first class-body line. A whole-file regex can mistake locals inside
+            // methods or property accessors for fields and return an indentation that nests the
+            // generated field inside a get/set block.
+            string firstMemberIndent = FindFirstMemberIndent(script, classMatch);
+            if (firstMemberIndent != null)
             {
-                return existingFieldIndent;
+                return firstMemberIndent;
             }
 
             string classIndent = DetectIndentation(script, className);
-
             return BuildIndentFromClassIndent(classIndent);
         }
 
         /// <summary>
-        /// Looks for an existing field in the class and returns its indentation.
+        /// Reads the indentation from the first non-empty line in the class body. It deliberately
+        /// does not search deeper into the class, where method and property contents are nested.
         /// </summary>
-        /// <param name="script">The current content of the script.</param>
-        /// <param name="classMatch">The match of the class declaration.</param>
-        /// <returns>The indentation of an existing field, or null when none is found.</returns>
-        private static string FindExistingFieldIndent(string script, Match classMatch)
+        private static string FindFirstMemberIndent(string script, Match classMatch)
         {
-            int braceIndex = classMatch.Index + classMatch.Length;
-            string afterBrace = script.Substring(braceIndex);
+            int openingBrace = classMatch.Index + classMatch.Length - 1;
+            int lineStart = script.IndexOf('\n', openingBrace);
 
-            Match fieldMatch = FieldIndentRegex.Match(afterBrace);
-
-            if (fieldMatch.Success)
+            if (lineStart < 0)
             {
-                return fieldMatch.Groups[1].Value;
+                lineStart = script.IndexOf('\r', openingBrace);
+                if (lineStart < 0)
+                {
+                    return null;
+                }
+            }
+
+            // If the class already has content on the opening-brace line, do not accidentally
+            // infer indentation from a later class or namespace elsewhere in the file.
+            for (int i = openingBrace + 1; i < lineStart; i++)
+            {
+                if (!char.IsWhiteSpace(script[i]))
+                {
+                    return null;
+                }
+            }
+
+            int cursor = lineStart + 1;
+            if (script[lineStart] == '\r' && cursor < script.Length && script[cursor] == '\n')
+            {
+                cursor++;
+            }
+
+            while (cursor < script.Length)
+            {
+                int lineEnd = cursor;
+                while (lineEnd < script.Length && script[lineEnd] != '\r' && script[lineEnd] != '\n')
+                {
+                    lineEnd++;
+                }
+
+                string line = script.Substring(cursor, lineEnd - cursor);
+                Match indentationMatch = IndentationRegex.Match(line);
+                string content = line.Substring(indentationMatch.Length).Trim();
+
+                if (content.Length > 0)
+                {
+                    if (content == "}" || content.StartsWith("#", StringComparison.Ordinal))
+                    {
+                        if (content == "}")
+                        {
+                            return null;
+                        }
+                    }
+                    else
+                    {
+                        return indentationMatch.Value;
+                    }
+                }
+
+                if (lineEnd >= script.Length)
+                {
+                    break;
+                }
+
+                cursor = lineEnd + 1;
+                if (script[lineEnd] == '\r' && cursor < script.Length && script[cursor] == '\n')
+                {
+                    cursor++;
+                }
             }
 
             return null;
@@ -296,7 +316,9 @@ namespace Thisaislan.AutoFieldInjectorEditor.Utilities
         }
 
         /// <summary>
-        /// Inserts the given field declarations into the class body at the best position found.
+        /// Inserts the given field declarations at the beginning of the class body. Placing generated
+        /// fields before all existing members is deterministic and cannot accidentally insert them
+        /// inside a method or property accessor.
         /// </summary>
         /// <param name="script">The current content of the script.</param>
         /// <param name="className">The name of the class to insert the fields into.</param>
@@ -304,6 +326,11 @@ namespace Thisaislan.AutoFieldInjectorEditor.Utilities
         /// <returns>The script content with the fields inserted.</returns>
         internal static string InsertFields(string script, string className, List<string> fieldDeclarations)
         {
+            if (fieldDeclarations == null || fieldDeclarations.Count == 0)
+            {
+                return script;
+            }
+
             Match classMatch = FindClass(script, className);
 
             if (!classMatch.Success)
@@ -311,94 +338,103 @@ namespace Thisaislan.AutoFieldInjectorEditor.Utilities
                 return script;
             }
 
-            int insertIndex = FindInsertionIndex(script, classMatch);
-            string insertText = BuildInsertText(fieldDeclarations);
-            string newScript = script.Insert(insertIndex, insertText);
+            bool needsLeadingNewLine;
+            int insertIndex = FindInsertionIndex(script, classMatch, out needsLeadingNewLine);
+            string newLine = DetectNewLine(script);
+            string insertText = BuildInsertText(fieldDeclarations, newLine, needsLeadingNewLine);
 
-            return MultipleNewlinesRegex.Replace(newScript, DoubleNewLine);
+            return script.Insert(insertIndex, insertText);
         }
 
         /// <summary>
-        /// Finds the best position to insert new fields: after the last serialized field, the last
-        /// public field, the last static/const/enum declaration, or right after the opening brace.
+        /// Returns an insertion point immediately inside the class body, before its first member.
+        /// This intentionally avoids scanning for field-looking text throughout methods and
+        /// property accessors, where a regex can mistake local statements for class members.
         /// </summary>
-        /// <param name="script">The current content of the script.</param>
-        /// <param name="classMatch">The match of the class declaration.</param>
-        /// <returns>The character index where the new fields should be inserted.</returns>
-        private static int FindInsertionIndex(string script, Match classMatch)
+        private static int FindInsertionIndex(string script, Match classMatch, out bool needsLeadingNewLine)
         {
-            string afterBrace = script.Substring(classMatch.Index);
+            int openingBrace = classMatch.Index + classMatch.Length - 1;
+            int cursor = openingBrace + 1;
 
-            Match attrMatch = SerializeFieldRegex.Match(afterBrace);
-
-            if (attrMatch.Success)
+            // For the usual multi-line class declaration, consume the line break after the opening
+            // brace so the generated first field begins on the next line without an extra blank line.
+            while (cursor < script.Length && (script[cursor] == ' ' || script[cursor] == '\t'))
             {
-                return classMatch.Index + attrMatch.Index + attrMatch.Length;
+                cursor++;
             }
 
-            Match publicMatch = PublicFieldRegex.Match(afterBrace);
-
-            if (publicMatch.Success)
+            if (cursor < script.Length && script[cursor] == '\r')
             {
-                return classMatch.Index + publicMatch.Index + publicMatch.Length;
+                cursor++;
+                if (cursor < script.Length && script[cursor] == '\n')
+                {
+                    cursor++;
+                }
+
+                needsLeadingNewLine = false;
+                return cursor;
             }
 
-            Match staticMatch = StaticDeclarationRegex.Match(afterBrace);
-
-            if (staticMatch.Success)
+            if (cursor < script.Length && script[cursor] == '\n')
             {
-                return FindEndOfDeclaration(afterBrace, staticMatch, classMatch);
+                needsLeadingNewLine = false;
+                return cursor + 1;
             }
 
-            return classMatch.Index + classMatch.Length;
+            // A one-line class still gets a line break before the generated member.
+            needsLeadingNewLine = true;
+            return openingBrace + 1;
         }
 
         /// <summary>
-        /// Finds the index after the end of a static, const or enum declaration.
+        /// Builds the inserted text using the source file's newline convention. The generated fields
+        /// are placed at class scope and separated from existing members by one blank line.
         /// </summary>
-        /// <param name="afterBrace">The script content starting at the class declaration.</param>
-        /// <param name="staticMatch">The match of the static, const or enum declaration.</param>
-        /// <param name="classMatch">The match of the class declaration.</param>
-        /// <returns>The index after the declaration, or right after the opening brace when it cannot be found.</returns>
-        private static int FindEndOfDeclaration(string afterBrace, Match staticMatch, Match classMatch)
+        private static string BuildInsertText(List<string> fieldDeclarations, string newLine, bool needsLeadingNewLine)
         {
-            int declarationStart = staticMatch.Index + staticMatch.Length;
-            int endOfLine = afterBrace.IndexOf(Semicolon, declarationStart);
+            StringBuilder builder = new StringBuilder();
 
-            if (endOfLine == -1)
+            if (needsLeadingNewLine)
             {
-                endOfLine = afterBrace.IndexOf('{', declarationStart);
+                builder.Append(newLine);
             }
-
-            if (endOfLine != -1)
-            {
-                return classMatch.Index + endOfLine + 1;
-            }
-
-            return classMatch.Index + classMatch.Length;
-        }
-
-        /// <summary>
-        /// Builds the text inserted into the script, opening with a blank line so the first declaration
-        /// is separated from the member it follows, and separating every declaration by a blank line.
-        /// </summary>
-        /// <param name="fieldDeclarations">The field declaration texts to insert.</param>
-        /// <returns>The text to insert.</returns>
-        private static string BuildInsertText(List<string> fieldDeclarations)
-        {
-            StringBuilder builder = new StringBuilder(DoubleNewLine);
 
             for (int i = 0; i < fieldDeclarations.Count; i++)
             {
                 if (i > 0)
                 {
-                    builder.Append(DoubleNewLine);
+                    builder.Append(newLine).Append(newLine);
                 }
 
-                builder.Append(fieldDeclarations[i]).Append(NewLine);
+                builder.Append(NormalizeNewLines(fieldDeclarations[i], newLine));
             }
 
+            builder.Append(newLine).Append(newLine);
             return builder.ToString();
+        }
+
+        /// <summary>Converts line breaks in a generated declaration to the source file's convention.</summary>
+        private static string NormalizeNewLines(string value, string newLine)
+        {
+            return value.Replace("\r\n", "\n").Replace("\r", "\n").Replace("\n", newLine);
+        }
+
+        /// <summary>Detects CRLF or LF line endings, defaulting to LF when the file has no line breaks.</summary>
+        private static string DetectNewLine(string script)
+        {
+            int lineFeedIndex = script.IndexOf('\n');
+            if (lineFeedIndex >= 0 && lineFeedIndex > 0 && script[lineFeedIndex - 1] == '\r')
+            {
+                return "\r\n";
+            }
+
+            int carriageReturnIndex = script.IndexOf('\r');
+            if (carriageReturnIndex >= 0 && (lineFeedIndex < 0 || carriageReturnIndex < lineFeedIndex))
+            {
+                return "\r";
+            }
+
+            return NewLine;
         }
 
         /// <summary>
@@ -477,9 +513,145 @@ namespace Thisaislan.AutoFieldInjectorEditor.Utilities
         /// <returns>The match of the class declaration, or an unsuccessful match when none is found.</returns>
         private static Match FindClass(string script, string className)
         {
-            string pattern = string.Format(ClassRegexFormat, Regex.Escape(className));
+            if (string.IsNullOrEmpty(script) || string.IsNullOrEmpty(className))
+            {
+                return Match.Empty;
+            }
 
-            return Regex.Match(script, pattern);
+            // Build the regex without string.Format to avoid
+            // interpreting regex braces as format placeholders.
+            string pattern = @"\bclass\s+" 
+                + Regex.Escape(className) 
+                + @"\b[^;{}]*\{";
+
+            MatchCollection matches = Regex.Matches(script, pattern);
+
+            for (int i = 0; i < matches.Count; i++)
+            {
+                Match match = matches[i];
+
+                if (IsCodePosition(script, match.Index))
+                {
+                    return match;
+                }
+            }
+
+            return Match.Empty;
+        }
+
+
+        /// <summary>
+        /// Returns true when the supplied character index is outside C# comments and string/character
+        /// literals. This prevents a comment such as "// class Example {" from being treated as the
+        /// actual class declaration by the class matcher.
+        /// </summary>
+        private static bool IsCodePosition(string script, int targetIndex)
+        {
+            bool inLineComment = false;
+            bool inBlockComment = false;
+            bool inString = false;
+            bool inCharacter = false;
+            bool isVerbatimString = false;
+
+            for (int i = 0; i < targetIndex; i++)
+            {
+                char current = script[i];
+                char next = i + 1 < targetIndex ? script[i + 1] : '\0';
+                char nextNext = i + 2 < targetIndex ? script[i + 2] : '\0';
+
+                if (inLineComment)
+                {
+                    if (current == '\r' || current == '\n')
+                    {
+                        inLineComment = false;
+                    }
+                    continue;
+                }
+
+                if (inBlockComment)
+                {
+                    if (current == '*' && next == '/')
+                    {
+                        inBlockComment = false;
+                        i++;
+                    }
+                    continue;
+                }
+
+                if (inString)
+                {
+                    if (isVerbatimString)
+                    {
+                        if (current == '"' && next == '"')
+                        {
+                            i++;
+                        }
+                        else if (current == '"')
+                        {
+                            inString = false;
+                        }
+                    }
+                    else if (current == '\\')
+                    {
+                        i++;
+                    }
+                    else if (current == '"')
+                    {
+                        inString = false;
+                    }
+                    continue;
+                }
+
+                if (inCharacter)
+                {
+                    if (current == '\\')
+                    {
+                        i++;
+                    }
+                    else if (current == '\'')
+                    {
+                        inCharacter = false;
+                    }
+                    continue;
+                }
+
+                if (current == '/' && next == '/')
+                {
+                    inLineComment = true;
+                    i++;
+                }
+                else if (current == '/' && next == '*')
+                {
+                    inBlockComment = true;
+                    i++;
+                }
+                else if ((current == '@' && next == '"') ||
+                         (current == '$' && next == '@' && nextNext == '"') ||
+                         (current == '@' && next == '$' && nextNext == '"'))
+                {
+                    inString = true;
+                    isVerbatimString = true;
+                    if ((current == '$' && next == '@') || (current == '@' && next == '$'))
+                    {
+                        i += 2;
+                    }
+                    else
+                    {
+                        i++;
+                    }
+                }
+                else if (current == '"')
+                {
+                    inString = true;
+                    isVerbatimString = false;
+                }
+                else if (current == '\'')
+                {
+                    inCharacter = true;
+                }
+            }
+
+            return !inLineComment && !inBlockComment && !inString && !inCharacter;
         }
 
         /// <summary>
@@ -497,7 +669,13 @@ namespace Thisaislan.AutoFieldInjectorEditor.Utilities
                 return null;
             }
 
-            int lineStart = script.LastIndexOf(NewLine, match.Index) + 1;
+            int lineStart = script.LastIndexOf('\n', match.Index);
+            if (lineStart < 0)
+            {
+                lineStart = script.LastIndexOf('\r', match.Index);
+            }
+            lineStart++;
+
             string line = script.Substring(lineStart, match.Index - lineStart);
             Match whitespaceMatch = IndentationRegex.Match(line);
 

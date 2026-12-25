@@ -64,6 +64,10 @@ namespace Thisaislan.AutoFieldInjectorEditor.Editor.Inspectors
         /// <summary>Error template when the script path cannot be resolved. Format: target name.</summary>
         private const string ScriptPathNotFoundErrorFormat = "Could not find script path for {0}.";
 
+        /// <summary>Error shown when the target script is outside the configured editable folders.</summary>
+        private const string ScriptFolderNotAllowedErrorFormat =
+            "Cannot modify '{0}' because its script is outside the allowed folders. Configure Project Settings > Auto Field Injector.";
+
         /// <summary>Error template when the script file cannot be read. Format: path, exception.</summary>
         private const string ReadScriptErrorFormat = "Could not read script file '{0}'.\n{1}";
 
@@ -143,9 +147,30 @@ namespace Thisaislan.AutoFieldInjectorEditor.Editor.Inspectors
         /// </summary>
         private void OnEnable()
         {
-            MonoScript monoScript = MonoScript.FromMonoBehaviour((MonoBehaviour)target);
-            isUserScript = (monoScript != null) && !string.IsNullOrEmpty(AssetDatabase.GetAssetPath(monoScript));
-            targetId = target.GetEntityId();
+            MonoBehaviour behaviour = target as MonoBehaviour;
+
+            // This editor should only operate on MonoBehaviour targets.
+            if (behaviour == null)
+            {
+                isUserScript = false;
+                targetMemberNames = null;
+                targetId = default(EntityId);
+
+                PendingFieldStore.CleanupStale();
+                return;
+            }
+
+            MonoScript monoScript = MonoScript.FromMonoBehaviour(behaviour);
+
+            string scriptPath = monoScript != null
+                ? AssetDatabase.GetAssetPath(monoScript)
+                : null;
+
+            isUserScript = monoScript != null &&
+                        monoScript.GetClass() != null &&
+                        AutoFieldInjectorSettings.instance.IsScriptPathAllowed(scriptPath);
+
+            targetId = behaviour.GetEntityId();
 
             PendingFieldStore.CleanupStale();
 
@@ -174,7 +199,14 @@ namespace Thisaislan.AutoFieldInjectorEditor.Editor.Inspectors
         /// <returns>The cached member names, or null on any resolution failure.</returns>
         private HashSet<string> BuildTargetMemberNames()
         {
-            MonoScript monoScript = MonoScript.FromMonoBehaviour((MonoBehaviour)target);
+            MonoBehaviour behaviour = target as MonoBehaviour;
+
+            if (behaviour == null)
+            {
+                return null;
+            }
+
+            MonoScript monoScript = MonoScript.FromMonoBehaviour(behaviour);
 
             if (monoScript == null)
             {
@@ -183,7 +215,7 @@ namespace Thisaislan.AutoFieldInjectorEditor.Editor.Inspectors
 
             string scriptPath = AssetDatabase.GetAssetPath(monoScript);
 
-            if (string.IsNullOrEmpty(scriptPath))
+            if (!AutoFieldInjectorSettings.instance.IsScriptPathAllowed(scriptPath))
             {
                 return null;
             }
@@ -211,14 +243,16 @@ namespace Thisaislan.AutoFieldInjectorEditor.Editor.Inspectors
         /// </summary>
         private void OnDisable()
         {
-            if (!hasPending)
+            MonoBehaviour behaviour = target as MonoBehaviour;
+
+            if (!isUserScript || !hasPending || behaviour == null)
             {
                 return;
             }
 
             try
             {
-                ApplyPendingChanges((MonoBehaviour)target, targetId);
+                ApplyPendingChanges(behaviour, targetId);
             }
             catch (Exception e)
             {
@@ -468,7 +502,14 @@ namespace Thisaislan.AutoFieldInjectorEditor.Editor.Inspectors
         /// </summary>
         private void ApplyAndRefresh()
         {
-            ApplyPendingChanges((MonoBehaviour)target, targetId);
+            MonoBehaviour behaviour = target as MonoBehaviour;
+
+            if (behaviour == null)
+            {
+                return;
+            }
+
+            ApplyPendingChanges(behaviour, targetId);
             AssetDatabase.Refresh();
         }
 
@@ -570,11 +611,17 @@ namespace Thisaislan.AutoFieldInjectorEditor.Editor.Inspectors
         /// <returns>The project-relative script path, or null when it could not be resolved.</returns>
         private static string GetScriptPath(MonoScript monoScript, MonoBehaviour target)
         {
-            string scriptPath = AssetDatabase.GetAssetPath(monoScript);
-
-            if (string.IsNullOrEmpty(scriptPath))
+            if (monoScript == null)
             {
                 Debug.LogError(string.Format(ScriptPathNotFoundErrorFormat, target.name));
+                return null;
+            }
+
+            string scriptPath = AssetDatabase.GetAssetPath(monoScript);
+
+            if (!AutoFieldInjectorSettings.instance.IsScriptPathAllowed(scriptPath))
+            {
+                Debug.LogError(string.Format(ScriptFolderNotAllowedErrorFormat, target.name));
                 return null;
             }
 

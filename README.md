@@ -26,6 +26,7 @@
 
 ### Table of Contents
 - [Features](#-features)
+- [Configure Editable Script Folders](#-configure-editable-script-folders)
 - [How to Use](#-how-to-use)
 - [Install](#-install)
 - [Support](#-support)
@@ -41,12 +42,23 @@
 | **Auto‑generated field name** | Intelligent name suggestion based on the object's name and type, with **reserved‑word detection** (e.g., `transform` → `transformRef`). Follows **lower camelCase** convention. |
 | **Visibility choice** | Choose between `[SerializeField] private` (default) or `public` fields. |
 | **Automatic `using` directives** | Detects the namespace of the dropped type and adds missing `using` statements to the script (e.g., `TMPro`, `UnityEngine.UI`). |
-| **Code formatting** | Fields are indented correctly, placed after existing serialized fields or constants, and **newlines are normalised** to keep your code clean. |
+| **Safe code placement** | Generated fields are inserted at the beginning of the target class body, never inside a method or property accessor. Existing line endings and member indentation are preserved where possible. |
 | **Pending changes list** | Add multiple fields at once; they appear in a pending list. Apply all changes with one click. |
 | **Survives recompilation** | Assignments persist through Unity's domain reload using `EditorPrefs` – the reference is set after recompilation. |
 | **Auto‑apply on inspector close** | If you forget to apply, changes are automatically committed when you close the inspector. |
 | **Clean UI** | A compact drop zone and a clear pending list, with cancel/remove buttons. All windows close on **ESC** or click‑outside. |
 
+
+## ⚙️ Configure Editable Script Folders
+
+Open **Edit → Project Settings → Auto Field Injector** to configure which script folders may be modified.
+
+- The default allowed folder is `Assets`, so scripts from Unity packages and package-cache folders are excluded.
+- Add one project-relative folder per line to allow additional locations, such as `Assets/Gameplay`.
+- Multiple folders are supported. Package folders can be added explicitly, but package-managed files may be read-only or replaced by the package manager.
+- Use **Reset to Assets** to restore the default.
+
+The Inspector drop zone is shown only when the target `MonoBehaviour` script is inside one of the allowed folders.
 
 ## 🚀 How to Use
 
