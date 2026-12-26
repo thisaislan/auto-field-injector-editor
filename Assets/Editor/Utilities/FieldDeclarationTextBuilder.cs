@@ -1,7 +1,7 @@
 using System;
-using Thisaislan.AutoFieldInjectorEditor.Editor.Data;
+using Thisaislan.Wireo.Editor.Data;
 
-namespace Thisaislan.AutoFieldInjectorEditor.Editor.Utilities
+namespace Thisaislan.Wireo.Editor.Utilities
 {
     /// <summary>
     /// Builds the C# source text of serialized field declarations for single references and

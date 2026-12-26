@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEditor;
 using UnityEngine;
 
-namespace Thisaislan.AutoFieldInjectorEditor.Editor.Data
+namespace Thisaislan.Wireo.Editor.Data
 {
     /// <summary>
     /// Registry of the fields waiting to be injected, grouped by the EntityId of their target

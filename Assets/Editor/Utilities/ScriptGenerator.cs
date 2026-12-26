@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Text;
 using System.Text.RegularExpressions;
 
-namespace Thisaislan.AutoFieldInjectorEditor.Utilities
+namespace Thisaislan.Wireo.Utilities
 {
     /// <summary>
     /// Pure string and code-generation helpers that build field declarations and edit the text of

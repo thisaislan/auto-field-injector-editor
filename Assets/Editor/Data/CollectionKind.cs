@@ -1,4 +1,4 @@
-namespace Thisaislan.AutoFieldInjectorEditor.Editor.Data
+namespace Thisaislan.Wireo.Editor.Data
 {
     /// <summary>
     /// Describes the kind of reference container that a pending field represents.

@@ -1,7 +1,7 @@
 using System;
 using UnityEngine;
 
-namespace Thisaislan.AutoFieldInjectorEditor.Editor.Data
+namespace Thisaislan.Wireo.Editor.Data
 {
     /// <summary>
     /// Serializable record of a generated field and the object references assigned to it,

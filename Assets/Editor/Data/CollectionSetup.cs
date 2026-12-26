@@ -1,7 +1,7 @@
 using System;
 using UnityEngine;
 
-namespace Thisaislan.AutoFieldInjectorEditor.Editor.Data
+namespace Thisaislan.Wireo.Editor.Data
 {
     /// <summary>
     /// Describes a detected common element type across a set of dropped objects, together with the

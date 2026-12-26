@@ -1,7 +1,7 @@
 using System;
 using UnityEngine;
 
-namespace Thisaislan.AutoFieldInjectorEditor.Editor.Data
+namespace Thisaislan.Wireo.Editor.Data
 {
     /// <summary>
     /// Describes one possible choice the user can pick for dropped objects. For a single drop the

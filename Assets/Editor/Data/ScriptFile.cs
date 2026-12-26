@@ -1,6 +1,6 @@
 using System.Text;
 
-namespace Thisaislan.AutoFieldInjectorEditor.Editor.Data
+namespace Thisaislan.Wireo.Editor.Data
 {
     /// <summary>
     /// Holds the content of a script file together with its detected encoding.

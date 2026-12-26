@@ -3,16 +3,16 @@ using System.Collections.Generic;
 using UnityEditor;
 using UnityEngine;
 
-namespace Thisaislan.AutoFieldInjectorEditor.Editor.Utilities
+namespace Thisaislan.Wireo.Editor.Utilities
 {
     /// <summary>
-    /// Project-level settings for controlling which source folders may be modified by Auto Field Injector.
+    /// Project-level settings for controlling which source folders may be modified by Wireo.
     /// </summary>
-    [FilePath("ProjectSettings/AutoFieldInjectorSettings.asset", FilePathAttribute.Location.ProjectFolder)]
-    internal sealed class AutoFieldInjectorSettings : ScriptableSingleton<AutoFieldInjectorSettings>
+    [FilePath("ProjectSettings/WireoSettings.asset", FilePathAttribute.Location.ProjectFolder)]
+    internal sealed class WireoSettings : ScriptableSingleton<WireoSettings>
     {
         private const string DefaultAllowedScriptFolders = "Assets";
-        private const string SettingsPath = "Project/Auto Field Injector";
+        private const string SettingsPath = "Project/Wireo";
 
         [SerializeField]
         private string allowedScriptFolders = DefaultAllowedScriptFolders;
@@ -96,11 +96,11 @@ namespace Thisaislan.AutoFieldInjectorEditor.Editor.Utilities
         {
             return new SettingsProvider(SettingsPath, SettingsScope.Project)
             {
-                label = "Auto Field Injector",
+                label = "Wireo",
                 guiHandler = DrawSettingsGUI,
                 keywords = new HashSet<string>(new[]
                 {
-                    "Auto Field Injector",
+                    "Wireo",
                     "script",
                     "folders",
                     "Assets",
@@ -111,7 +111,7 @@ namespace Thisaislan.AutoFieldInjectorEditor.Editor.Utilities
 
         private static void DrawSettingsGUI(string searchContext)
         {
-            AutoFieldInjectorSettings settings = instance;
+            WireoSettings settings = instance;
 
             EditorGUILayout.LabelField("Editable Script Folders", EditorStyles.boldLabel);
             EditorGUILayout.HelpBox(

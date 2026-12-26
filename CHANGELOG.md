@@ -1,3 +1,5 @@
+#### v1.0.0:
+ - Oficial launch
 
 #### v0.1.1:
  - Editable script roots : The Inspector drop zone is limited to configured project-relative folders, defaulting to `Assets`; package scripts are excluded unless explicitly allowed in Project Settings

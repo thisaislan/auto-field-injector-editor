@@ -2,9 +2,9 @@ using System;
 using System.Collections.Generic;
 using System.Text.RegularExpressions;
 using UnityEngine;
-using Thisaislan.AutoFieldInjectorEditor.Editor.Data;
+using Thisaislan.Wireo.Editor.Data;
 
-namespace Thisaislan.AutoFieldInjectorEditor.Editor.Utilities
+namespace Thisaislan.Wireo.Editor.Utilities
 {
     /// <summary>
     /// Suggests and validates the field names used for generated references. Field names must be

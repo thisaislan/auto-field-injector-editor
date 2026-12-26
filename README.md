@@ -1,5 +1,5 @@
 <h1 style="font-size: 40px" align ="center">
-  Auto Field Injector Editor
+  Wireo
 
   <h4  align ="center">
     This Unity Editor tool lets you drag any GameObject, Component, ScriptableObject , or any Serializable class directly onto a custom script's Inspector header. It automatically adds a properly formatted [SerializeField] field to your script's source code, assigns the dropped reference, and handles missing using directives — all without ever opening the script file.
@@ -16,7 +16,7 @@
 <p align="center">
     <a href="https://unity3d.com/get-unity/download">
         <img src="https://img.shields.io/badge/unity-tools-blue" alt="Unity Download Link"></a>
-    <a href="https://github.com/thisaislan/auto-field-injector-editor/blob/main/LICENSE.md">
+    <a href="https://github.com/thisaislan/wireo/blob/main/LICENSE.md">
         <img src="https://img.shields.io/badge/License-MIT-brightgreen.svg" alt="License MIT"></a>
     <a href="https://chat.deepseek.com">
         <img src="https://img.shields.io/badge/%F0%9F%92%AC-DeepSeek%20AI-blue" alt="DeepSeek"></a>
@@ -51,7 +51,7 @@
 
 ## ⚙️ Configure Editable Script Folders
 
-Open **Edit → Project Settings → Auto Field Injector** to configure which script folders may be modified.
+Open **Edit → Project Settings → Wireo** to configure which script folders may be modified.
 
 - The default allowed folder is `Assets`, so scripts from Unity packages and package-cache folders are excluded.
 - Add one project-relative folder per line to allow additional locations, such as `Assets/Gameplay`.
@@ -65,21 +65,21 @@ The Inspector drop zone is shown only when the target `MonoBehaviour` script is 
 Want to add a new serialized reference to the code? Locate the following section in the script Inspector and drag it there
 
 <div align="center" style="text-align:center;">
-  <img src="https://github.com/thisaislan/just-images/raw/main/images/auto-field-injector-editor/drop-zone.png"  width="600" > 
+  <img src="https://github.com/thisaislan/just-images/raw/main/images/wireo/drop-zone.png"  width="600" > 
 </div>
 <br>
 
 Configure this
 
 <div align="center" style="text-align:center;">
-  <img src="https://github.com/thisaislan/just-images/raw/main/images/auto-field-injector-editor/window-single-ref.png"  width="400" > 
+  <img src="https://github.com/thisaislan/just-images/raw/main/images/wireo/window-single-ref.png"  width="400" > 
 </div>
 <br>
 
 After adding the field, you can verify it or add more fields
 
 <div align="center" style="text-align:center;">
-  <img src="https://github.com/thisaislan/just-images/raw/main/images/auto-field-injector-editor/inspector.png"  width="400" > 
+  <img src="https://github.com/thisaislan/just-images/raw/main/images/wireo/inspector.png"  width="400" > 
 </div>
 <br>
 
@@ -87,14 +87,14 @@ After adding the field, you can verify it or add more fields
 Maybe add a whole list
 
 <div align="center" style="text-align:center;">
-  <img src="https://github.com/thisaislan/just-images/raw/main/images/auto-field-injector-editor/window-mult-ref.png"  width="400" > 
+  <img src="https://github.com/thisaislan/just-images/raw/main/images/wireo/window-mult-ref.png"  width="400" > 
 </div>
 <br>
 
 When everything is perfect, simply apply, and that will be the result
 
 <div align="center" style="text-align:center;">
-  <img src="https://github.com/thisaislan/just-images/raw/main/images/auto-field-injector-editor/inspector-list.png"  width="520" > 
+  <img src="https://github.com/thisaislan/just-images/raw/main/images/wireo/inspector-list.png"  width="520" > 
 </div>
 <br>
 
@@ -102,7 +102,7 @@ When everything is perfect, simply apply, and that will be the result
 
 ## 📦 Install
 
-1. Copying git url https://github.com/thisaislan/auto-field-injector-editor.git
+1. Copying git url https://github.com/thisaislan/wireo.git
 
 2. Click on `Window/Package Manager` in Unity Editor
 
@@ -119,7 +119,7 @@ When everything is perfect, simply apply, and that will be the result
 </br>
 
 ## 🤝 Support
-Please submit any queries, bugs or issues, to the [Issues](https://github.com/thisaislan/auto-field-injector-editor/issues) page on this repository. All feedback is appreciated as it not just helps myself find problems I didn't otherwise see, but also helps improve the project.
+Please submit any queries, bugs or issues, to the [Issues](https://github.com/thisaislan/wireo/issues) page on this repository. All feedback is appreciated as it not just helps myself find problems I didn't otherwise see, but also helps improve the project.
 
 </br>
 
@@ -129,7 +129,7 @@ My friends and family, and you for having come here!
 </br>
 
 ## 📄 License
-Copyright (c) 2026-present Aislan Tavares (@thisaislan) and Contributors. This is free and open-source software licensed under the [MIT License](https://github.com/thisaislan/auto-field-injector-editor/blob/main/LICENSE.md).
+Copyright (c) 2026-present Aislan Tavares (@thisaislan) and Contributors. This is free and open-source software licensed under the [MIT License](https://github.com/thisaislan/wireo/blob/main/LICENSE.md).
 
 
 <!--

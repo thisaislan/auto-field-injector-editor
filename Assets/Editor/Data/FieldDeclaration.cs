@@ -1,4 +1,4 @@
-namespace Thisaislan.AutoFieldInjectorEditor.Editor.Data
+namespace Thisaislan.Wireo.Editor.Data
 {
     /// <summary>
     /// A ready-to-inject field declaration together with the assignments that must survive

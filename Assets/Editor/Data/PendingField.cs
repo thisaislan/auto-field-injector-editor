@@ -1,7 +1,7 @@
 using System;
 using UnityEngine;
 
-namespace Thisaislan.AutoFieldInjectorEditor.Editor.Data
+namespace Thisaislan.Wireo.Editor.Data
 {
     /// <summary>
     /// Describes a field that is waiting to be injected into the target script.

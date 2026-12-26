@@ -1,12 +1,12 @@
 {
-    "name": "thisaislan.auto-field-injector-editor",
-    "version": "0.1.1",
+    "name": "thisaislan.wireo",
+    "version": "1.0.0",
     "unity": "6000.4",
-    "displayName": "Auto Field Injector Editor",
+    "displayName": "Wireo",
     "description": "How many times have you thought - Wouldn't it be amazing if I could just drag this into the Inspector and the code writes itself? - Well, now you can. Drop here.",
-    "documentationUrl": "https://github.com/thisaislan/auto-field-injector-editor",
-    "changelogUrl": "https://github.com/thisaislan/auto-field-injector-editor/blob/main/CHANGELOG.md",
-    "licensesUrl": "https://github.com/thisaislan/auto-field-injector-editor/blob/main/LICENSE.md",
+    "documentationUrl": "https://github.com/thisaislan/wireo",
+    "changelogUrl": "https://github.com/thisaislan/wireo/blob/main/CHANGELOG.md",
+    "licensesUrl": "https://github.com/thisaislan/wireo/blob/main/LICENSE.md",
     "keywords": [
         "Inspector Extension",
         "Auto Field Injection",

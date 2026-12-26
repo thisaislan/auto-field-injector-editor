@@ -4,12 +4,12 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Text;
-using Thisaislan.AutoFieldInjectorEditor.Editor.Data;
-using Thisaislan.AutoFieldInjectorEditor.Editor.Windows;
-using Thisaislan.AutoFieldInjectorEditor.Editor.Utilities;
-using Thisaislan.AutoFieldInjectorEditor.Utilities;
+using Thisaislan.Wireo.Editor.Data;
+using Thisaislan.Wireo.Editor.Windows;
+using Thisaislan.Wireo.Editor.Utilities;
+using Thisaislan.Wireo.Utilities;
 
-namespace Thisaislan.AutoFieldInjectorEditor.Editor.Inspectors
+namespace Thisaislan.Wireo.Editor.Inspectors
 {
     /// <summary>
     /// Custom inspector for MonoBehaviour scripts that lets the user drag an object onto the
@@ -17,10 +17,10 @@ namespace Thisaislan.AutoFieldInjectorEditor.Editor.Inspectors
     /// script. The dragged object is wired up to the new field after recompilation.
     /// </summary>
     [CustomEditor(typeof(MonoBehaviour), true)]
-    internal class AutoFieldInjectorInspector : UnityEditor.Editor
+    internal class WireoInspector : UnityEditor.Editor
     {
         /// <summary>The key used to store pending assignments in EditorPrefs.</summary>
-        private const string EditorPrefsKey = "AutoFieldInjector_PendingAssignments";
+        private const string EditorPrefsKey = "Wireo_PendingAssignments";
 
         /// <summary>The text shown inside the drop zone.</summary>
         private const string DropZoneMessage = "Drop here to add a serialized reference";
@@ -66,7 +66,7 @@ namespace Thisaislan.AutoFieldInjectorEditor.Editor.Inspectors
 
         /// <summary>Error shown when the target script is outside the configured editable folders.</summary>
         private const string ScriptFolderNotAllowedErrorFormat =
-            "Cannot modify '{0}' because its script is outside the allowed folders. Configure Project Settings > Auto Field Injector.";
+            "Cannot modify '{0}' because its script is outside the allowed folders. Configure Project Settings > Wireo.";
 
         /// <summary>Error template when the script file cannot be read. Format: path, exception.</summary>
         private const string ReadScriptErrorFormat = "Could not read script file '{0}'.\n{1}";
@@ -168,7 +168,7 @@ namespace Thisaislan.AutoFieldInjectorEditor.Editor.Inspectors
 
             isUserScript = monoScript != null &&
                         monoScript.GetClass() != null &&
-                        AutoFieldInjectorSettings.instance.IsScriptPathAllowed(scriptPath);
+                        WireoSettings.instance.IsScriptPathAllowed(scriptPath);
 
             targetId = behaviour.GetEntityId();
 
@@ -215,7 +215,7 @@ namespace Thisaislan.AutoFieldInjectorEditor.Editor.Inspectors
 
             string scriptPath = AssetDatabase.GetAssetPath(monoScript);
 
-            if (!AutoFieldInjectorSettings.instance.IsScriptPathAllowed(scriptPath))
+            if (!WireoSettings.instance.IsScriptPathAllowed(scriptPath))
             {
                 return null;
             }
@@ -619,7 +619,7 @@ namespace Thisaislan.AutoFieldInjectorEditor.Editor.Inspectors
 
             string scriptPath = AssetDatabase.GetAssetPath(monoScript);
 
-            if (!AutoFieldInjectorSettings.instance.IsScriptPathAllowed(scriptPath))
+            if (!WireoSettings.instance.IsScriptPathAllowed(scriptPath))
             {
                 Debug.LogError(string.Format(ScriptFolderNotAllowedErrorFormat, target.name));
                 return null;

@@ -1,11 +1,11 @@
 using UnityEngine;
 using UnityEditor;
 using System.Collections.Generic;
-using Thisaislan.AutoFieldInjectorEditor.Editor.Data;
-using Thisaislan.AutoFieldInjectorEditor.Editor.Utilities;
-using Thisaislan.AutoFieldInjectorEditor.Editor.Inspectors;
+using Thisaislan.Wireo.Editor.Data;
+using Thisaislan.Wireo.Editor.Utilities;
+using Thisaislan.Wireo.Editor.Inspectors;
 
-namespace Thisaislan.AutoFieldInjectorEditor.Editor.Windows
+namespace Thisaislan.Wireo.Editor.Windows
 {
     /// <summary>
     /// Drop-down window that lets the user pick which object, component or collection of objects
@@ -26,7 +26,7 @@ namespace Thisaislan.AutoFieldInjectorEditor.Editor.Windows
         private EntityId targetId;
 
         /// <summary>The main inspector that opened this window, used to repaint it after a change.</summary>
-        private AutoFieldInjectorInspector parentEditor;
+        private WireoInspector parentEditor;
 
         /// <summary>The candidate currently highlighted in the list.</summary>
         private Candidate selectedCandidate;
@@ -129,7 +129,7 @@ namespace Thisaislan.AutoFieldInjectorEditor.Editor.Windows
             List<Candidate> candidates,
             bool isCollectionMode,
             EntityId targetId,
-            AutoFieldInjectorInspector parent)
+            WireoInspector parent)
         {
             this.candidates = candidates;
             this.isCollectionMode = isCollectionMode;
