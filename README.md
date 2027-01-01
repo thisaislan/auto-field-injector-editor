@@ -18,8 +18,8 @@
         <img src="https://img.shields.io/badge/unity-tools-blue" alt="Unity Download Link"></a>
     <a href="https://github.com/thisaislan/wireo/blob/main/LICENSE.md">
         <img src="https://img.shields.io/badge/License-MIT-brightgreen.svg" alt="License MIT"></a>
-    <a href="https://chat.deepseek.com">
-        <img src="https://img.shields.io/badge/%F0%9F%92%AC-DeepSeek%20AI-blue" alt="DeepSeek"></a>
+    <a href="https://ai-level.dev/level-4">
+        <img src="https://ai-level.dev/badge/standard/4.svg" alt="AI Level 4"></a>
 </p>
 
 ---

@@ -1,3 +1,8 @@
+# Changelog
+
+#### v1.0.1:
+ - Add the ai-level.dev badge to disclose the project's AI usage level
+
 #### v1.0.0:
  - Oficial launch
 
